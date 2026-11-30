@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent &amp; MCP Security Review for vibe-coded apps and AI agents — Human Agent Interface</title>
+  <meta name="description" content="I review the tool layer of MCP servers, agents, and vibe-coded apps — and hand back concrete fixes, a risk score, and a release checklist you can actually run. Fixed scope, fixed price, no credentials needed." />
+  <link rel="icon" href="/favicon.png" />
+  <link rel="canonical" href="https://www.human-agent-interface.com/en/" />
+  <link rel="alternate" hreflang="en" href="https://www.human-agent-interface.com/en/" />
+  <link rel="alternate" hreflang="de-CH" href="https://www.human-agent-interface.com/ch/" />
+  <link rel="alternate" hreflang="de-DE" href="https://www.human-agent-interface.com/agentfaehig/" />
+  <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "@id": "https://www.human-agent-interface.com/en/#service",
+    "name": "Human Agent Interface – Agent & MCP Security Review",
+    "url": "https://www.human-agent-interface.com/en/",
+    "description": "Security review of the tool layer of MCP servers, agents, and vibe-coded apps: findings, risk score, written fixes, and a release checklist.",
+    "founder": {
+      "@type": "Person",
+      "name": "Samuel Fleig",
+      "url": "https://www.human-agent-interface.com/samuel/",
+      "sameAs": ["https://github.com/smlfg"]
+    },
+    "email": "hallo@samuelfleig.com",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Mauer",
+      "addressCountry": "DE"
+    },
+    "availableLanguage": "en",
+    "makesOffer": [
+      {
+        "@type": "Offer",
+        "price": "349",
+        "priceCurrency": "USD",
+        "url": "https://www.human-agent-interface.com/en/#fix-score",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Fix & Score",
+          "description": "Full review of the tool layer with findings, a risk score, written fixes, and a summary release checklist.",
+          "serviceType": "Security review of software"
+        }
+      },
+      {
+        "@type": "Offer",
+        "price": "899",
+        "priceCurrency": "USD",
+        "url": "https://www.human-agent-interface.com/en/#release-check",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Release Check",
+          "description": "Fix & Score plus adversarial probing of the tool layer, a tailored release checklist, and a walkthrough call.",
+          "serviceType": "Security review of software"
+        }
+      },
+      {
+        "@type": "Offer",
+        "price": "1499",
+        "priceCurrency": "USD",
+        "url": "https://www.human-agent-interface.com/en/#release-gate",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Fix + Release Gate",
+          "description": "Release Check plus applied fixes on a branch, re-review, a go/no-go recommendation, and a second walkthrough.",
+          "serviceType": "Security review of software"
+        }
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I get a quote?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Send a short description of the agent, the tools it can reach, and who can trigger it. I reply with a scope proposal and a fixed price for one of the three packages." }
+      },
+      {
+        "@type": "Question",
+        "name": "Do you need access to my production system?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. Repository access, the tool list, and the host or client configuration are enough. Where a finding needs a live check to confirm, I describe the exact probe and you run it, or we agree on a sandbox first." }
+      },
+      {
+        "@type": "Question",
+        "name": "Will you write the fixes?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes, in Fix + Release Gate. The two smaller packages deliver the findings, the fixes, and the checklist. The third one applies the fixes and re-checks them." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is this legal or compliance advice?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. This is a technical security review of your code and configuration. It is not legal advice and not a compliance certification." }
+      }
+    ]
+  }
+]
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7f1df;
+      --muted: #b7ad97;
+      --dim: #756d5e;
+      --void: #090a08;
+      --panel: rgba(247, 241, 223, 0.065);
+      --line: rgba(247, 241, 223, 0.18);
+      --line-soft: rgba(247, 241, 223, 0.1);
+      --signal: #a7ff4f;
+      --copper: #ff9f5f;
+      --cyan: #7dd8ff;
+      --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 8%, rgba(167, 255, 79, 0.11), transparent 26rem),
+        radial-gradient(circle at 85% 20%, rgba(255, 159, 95, 0.09), transparent 22rem),
+        linear-gradient(180deg, #090a08 0%, #11100d 50%, #070806 100%);
+      font-family: "Aptos", "Segoe UI", "Helvetica Neue", sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+    header { padding: 20px 0; border-bottom: 1px solid var(--line-soft); }
+    .header-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .brand { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
+    .langs { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    .langs a { color: var(--dim); text-decoration: none; margin-left: 12px; }
+    .langs a[aria-current="page"] { color: var(--ink); }
+    .hero { padding: clamp(48px, 9vw, 96px) 0 40px; }
+    .kicker { font-family: var(--mono); font-size: 0.8rem; color: var(--signal); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 14px; }
+    h1 { font-size: clamp(2rem, 5.4vw, 3.6rem); line-height: 1.05; margin: 0 0 20px; max-width: 22ch; }
+    .lead { font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--muted); max-width: 60ch; margin: 0 0 28px; }
+    .trust { font-family: var(--mono); font-size: 0.8rem; color: var(--dim); letter-spacing: 0.02em; margin: 0 0 28px; max-width: 70ch; }
+    .jump { display: flex; flex-wrap: wrap; gap: 10px; }
+    .jump a { border: 1px solid var(--line); padding: 10px 16px; text-decoration: none; font-size: 0.95rem; background: var(--panel); }
+    .jump a:hover { border-color: var(--signal); }
+    .jump a.primary { background: var(--signal); color: #0b0d08; border-color: var(--signal); font-weight: 700; }
+    .problem-block { padding: 8px 0 24px; }
+    .problem-block h2, .how h2, .contact h2, .cta-block h2 { font-size: 1.4rem; }
+    .problem-block p { color: var(--muted); max-width: 66ch; }
+    .problem-block p strong { color: var(--ink); }
+    .failure-list { margin: 0 0 20px; padding-left: 1.1em; max-width: 70ch; }
+    .failure-list li { margin: 0 0 8px; color: var(--muted); }
+    .failure-list strong { color: var(--ink); }
+    .offers { display: grid; gap: 20px; padding: 24px 0 56px; }
+    .offer { border: 1px solid var(--line); background: var(--panel); padding: clamp(20px, 3.5vw, 36px); scroll-margin-top: 16px; }
+    .offer:target { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal); }
+    .who { font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 8px; }
+    .offer:nth-child(1) .who { color: var(--signal); }
+    .offer:nth-child(2) .who { color: var(--copper); }
+    .offer:nth-child(3) .who { color: var(--cyan); }
+    h2 { font-size: clamp(1.4rem, 3vw, 2rem); margin: 0 0 10px; line-height: 1.15; }
+    .problem { color: var(--muted); margin: 0 0 18px; max-width: 62ch; }
+    .cols { display: grid; gap: 18px 32px; grid-template-columns: 1fr; }
+    @media (min-width: 760px) { .cols { grid-template-columns: 1.4fr 1fr; } }
+    ul { margin: 0; padding-left: 1.1em; }
+    li { margin: 0 0 6px; }
+    .facts { border-left: 1px solid var(--line); padding-left: 18px; font-size: 0.95rem; }
+    .facts dt { color: var(--dim); font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .facts dd { margin: 0 0 12px; }
+    .price { font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+    .cta { display: inline-block; margin-top: 22px; padding: 14px 22px; background: var(--signal); color: #0b0d08; font-weight: 700; text-decoration: none; }
+    .cta:hover { filter: brightness(1.08); }
+    .cta-note { display: block; margin-top: 8px; color: var(--dim); font-size: 0.85rem; }
+    .cta-note a.cta-mail { color: var(--ink); }
+    .how { padding: 8px 0 56px; }
+    .faq h3, .checklist h3 { font-size: 1.05rem; margin: 18px 0 4px; }
+    .faq p, .checklist p, .checklist li { margin: 0; color: var(--muted); }
+    .checklist ul { margin: 0 0 8px; }
+    .scope { border: 1px solid var(--line-soft); padding: 16px 18px; margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; max-width: 70ch; }
+    .scope h3 { font-size: 1.05rem; margin: 0 0 8px; color: var(--ink); }
+    .scope strong { color: var(--ink); }
+    .scope p { margin: 0 0 10px; }
+    .scope p:last-child { margin-bottom: 0; }
+    .scope-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+    @media (min-width: 760px) { .scope-grid { grid-template-columns: 1fr 1fr; } }
+    .contact, .cta-block { padding: 8px 0 56px; scroll-margin-top: 16px; }
+    .contact > p, .cta-block p { color: var(--muted); max-width: 62ch; }
+    form.inquiry { max-width: 640px; margin-top: 20px; }
+    .field { margin: 0 0 16px; }
+    .field label { display: block; margin-bottom: 6px; }
+    .field .hint { display: block; color: var(--dim); font-weight: normal; font-size: 0.9rem; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(9, 10, 8, 0.6);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font: inherit;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: 2px solid var(--signal);
+      outline-offset: 1px;
+    }
+    .consent { font-size: 0.9rem; color: var(--muted); margin: 0 0 16px; }
+    .consent label { display: flex; gap: 10px; align-items: flex-start; }
+    .consent input { margin-top: 4px; flex-shrink: 0; }
+    button.cta { border: 0; cursor: pointer; font: inherit; }
+    .form-note { margin-top: 14px; color: var(--dim); font-size: 0.85rem; }
+    .about { color: var(--muted); max-width: 66ch; padding-bottom: 56px; }
+    footer { border-top: 1px solid var(--line-soft); padding: 22px 0 40px; font-size: 0.85rem; color: var(--dim); }
+    footer a { margin-right: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-row">
+      <a class="brand" href="/">Human Agent Interface</a>
+      <nav class="langs" aria-label="Language and regions">
+        <a href="/ch/">Schweiz</a>
+        <a href="/en/" aria-current="page">EN</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="kicker">For builders shipping agents to real users</p>
+      <h1>Agent &amp; MCP Security Review for vibe-coded apps and AI agents</h1>
+      <p class="lead">Your agent can read files, call APIs, and write to your database. The question is whether it can still be trusted after someone puts a sentence in a tool description. I review the tool layer of MCP servers, agents, and vibe-coded apps — and hand back concrete fixes, a risk score, and a release checklist you can actually run.</p>
+      <p class="trust">Fixed scope, fixed price, no credentials needed. Reports on your repository, not on a shared sandbox.</p>
+      <nav class="jump" aria-label="Get started">
+        <a class="primary" data-cal data-track="en_hero_cal" href="https://cal.com/human-agent-interface/agent-check" target="_blank" rel="noopener">Book a scope call</a>
+        <a href="#packages">See what a review covers</a>
+      </nav>
+    </section>
+
+    <section class="problem-block" id="problem">
+      <h2>The problem</h2>
+      <p>The code passes review. The tests pass. The agent works.</p>
+      <p>And then it does something you did not expect, because the model reads more than you think it reads.</p>
+      <p>In an agentic system, the code is not the whole program. The tool names, tool descriptions, schema fields, system prompt, and every piece of retrieved text are also instructions the model processes. When your app was vibe-coded — assembled by a model, in an afternoon, from a plan — those layers were written quickly and reviewed by nobody.</p>
+      <p>The failures that follow are predictable:</p>
+      <ul class="failure-list">
+        <li><strong>Tool metadata poisoning.</strong> Malicious or careless instructions embedded in a tool description. The model reads it. You never see it.</li>
+        <li><strong>Excessive agency.</strong> A tool that can write, delete, send, or spend, with the only limit being a sentence in a prompt.</li>
+        <li><strong>Untrusted output treated as trusted.</strong> Tool results or fetched pages pasted straight back into a prompt, a plan, or a generated script.</li>
+        <li><strong>Unconstrained tool parameters.</strong> Path traversal, SSRF, and shell argument injection — in the tool layer, not in the model.</li>
+        <li><strong>Secrets in reach.</strong> An environment variable or token that a spawned tool can read.</li>
+        <li><strong>Memory and retrieval poisoning.</strong> Anything the agent writes down and later reads back is a future injection surface.</li>
+      </ul>
+      <p>None of this requires an attacker with unusual skill. It requires an agent, a tool, and some text from outside your control.</p>
+      <p><strong>The framing I work from:</strong> an agent is not a function. It is a program where part of the program text was written by somebody else — maybe your user, maybe a website, maybe the person who contributed a tool to your registry.</p>
+      <p><strong>What a review is for.</strong> Not to certify you as compliant. To tell you which of your tools can do what, what the blast radius is when an instruction from outside gets through, and what you change before the next release.</p>
+    </section>
+
+    <section class="offers" id="packages">
+      <article class="offer" id="fix-score">
+        <p class="who">Starter</p>
+        <h2>Fix &amp; Score</h2>
+        <p class="problem">For teams that want the findings and the risk ranking, and want to fix it themselves.</p>
+        <div class="cols">
+          <ul>
+            <li>Full review of your tool layer: every tool name, description, schema, and the permission boundary around it</li>
+            <li>Findings grouped by severity, each with the specific file or tool it came from</li>
+            <li>A risk score per finding, with the reasoning written out</li>
+            <li>A written fix for every finding: patch, config change, or tool constraint</li>
+            <li>Summary release checklist</li>
+          </ul>
+          <dl class="facts">
+            <dt>Price</dt><dd><span class="price">USD 349</span> fixed*</dd>
+            <dt>Deliverable</dt><dd>Report + per-finding fixes + checklist</dd>
+          </dl>
+        </div>
+        <a class="cta" href="#kontakt">Request this package</a>
+      </article>
+
+      <article class="offer" id="release-check">
+        <p class="who">Standard</p>
+        <h2>Release Check</h2>
+        <p class="problem">For teams about to ship, or shipping again in two weeks and want a second pair of eyes on the gate.</p>
+        <div class="cols">
+          <ul>
+            <li>Everything in Fix &amp; Score</li>
+            <li>Adversarial probing of the tool layer: poisoned tool metadata, malformed parameters, path and network reach, environment exposure</li>
+            <li>A review of how untrusted output re-enters the agent: prompt, plan, memory, generated code</li>
+            <li>A concrete release checklist written against your stack, not a generic template</li>
+            <li>A walkthrough call to go through the findings</li>
+          </ul>
+          <dl class="facts">
+            <dt>Price</dt><dd><span class="price">USD 899</span> fixed*</dd>
+            <dt>Deliverable</dt><dd>Report + fixes + probed evidence + tailored checklist + walkthrough</dd>
+          </dl>
+        </div>
+        <a class="cta" href="#kontakt">Request this package</a>
+      </article>
+
+      <article class="offer" id="release-gate">
+        <p class="who">Advanced</p>
+        <h2>Fix + Release Gate</h2>
+        <p class="problem">For teams that want the fixes applied and the gate re-checked, not just described.</p>
+        <div class="cols">
+          <ul>
+            <li>Everything in Release Check</li>
+            <li>The fixes applied on a branch I open, with commits you can review line by line</li>
+            <li>Re-review after the fixes, with a before/after score per finding</li>
+            <li>Release gate re-run against the fixed branch</li>
+            <li>A written go/no-go recommendation for the release</li>
+            <li>A second walkthrough after the fixes</li>
+          </ul>
+          <dl class="facts">
+            <dt>Price</dt><dd><span class="price">USD 1,499</span> fixed*</dd>
+            <dt>Deliverable</dt><dd>Everything in Release Check + applied fixes + re-review + go/no-go</dd>
+          </dl>
+        </div>
+        <a class="cta" href="#kontakt">Request this package</a>
+      </article>
+    </section>
+
+    <p class="cta-note">* Prices in USD. Sales tax, where applicable, is added at checkout. The US has no federal VAT; state sales tax obligations depend on where you are established and on nexus rules — that is your tax question, not mine, and I am not giving tax advice here. Turnaround is fixed per package before we start, and confirmed in the scope proposal.</p>
+
+    <section class="how" id="scope">
+      <h2>Scope &amp; limits</h2>
+      <div class="scope-grid">
+        <aside class="scope">
+          <h3>What is in scope</h3>
+          <ul>
+            <li>Tool names, descriptions, schemas, and parameter validation</li>
+            <li>The permission and confirmation boundary around each tool</li>
+            <li>The path untrusted output takes back into the agent</li>
+            <li>Path traversal, SSRF, and shell argument injection in tool parameters</li>
+            <li>Environment and secret exposure for spawned tools and subprocesses</li>
+            <li>Retrieval and memory write paths</li>
+            <li>Agent frameworks and hosts: Claude Code, Codex, OpenAI Agents SDK, LangGraph, CrewAI, AutoGen, MCP clients and servers</li>
+          </ul>
+        </aside>
+        <aside class="scope">
+          <h3>What is not in scope</h3>
+          <ul>
+            <li>Hosted-infrastructure or cloud-account penetration testing</li>
+            <li>A pentest of your production environment</li>
+            <li>Mobile apps, browsers, or networks as a primary attack surface</li>
+            <li>Legal, compliance, or regulatory advice, and any certification</li>
+            <li>A guarantee that no vulnerability exists after the work</li>
+            <li>Model-weight research or adversarial attacks against the model itself</li>
+          </ul>
+        </aside>
+      </div>
+      <div class="scope-grid">
+        <aside class="scope">
+          <h3>What I need from you</h3>
+          <ul>
+            <li>Repository access (read is enough) or a copy of the code</li>
+            <li>The list of tools the agent can reach, with their schemas</li>
+            <li>The host or client configuration: which client, which permissions, which environment the tools run in</li>
+            <li>How the agent is triggered and by whom</li>
+          </ul>
+        </aside>
+        <aside class="scope">
+          <h3>What I do not need</h3>
+          <ul>
+            <li>Production credentials</li>
+            <li>Access to your cloud accounts</li>
+            <li>A signed engagement with a legal entity</li>
+          </ul>
+          <p>I work on a copy. Your live branch is not touched unless you ask for Package 3.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="how checklist" id="checklist">
+      <h2>The release checklist</h2>
+      <p>This is the checklist that comes with every package, written against your stack during the review. The general version:</p>
+      <h3>1. Tool metadata is under version control</h3>
+      <ul>
+        <li>Tool names, descriptions, and schema fields are diffed and reviewed in every pull request</li>
+        <li>No imperatives, no hidden URLs, no “always do this” language in a tool description</li>
+        <li>Descriptions validated in CI, not eyeballed at deploy time</li>
+      </ul>
+      <h3>2. Every tool has a known blast radius</h3>
+      <ul>
+        <li>Each tool is classified: read / write / delete / send / spend</li>
+        <li>Anything in write, delete, send, or spend has a boundary enforced in code, not in the prompt</li>
+        <li>The confirmation step exists in the implementation, not in the instructions to the model</li>
+      </ul>
+      <h3>3. Untrusted text has a typed, narrow path back</h3>
+      <ul>
+        <li>Tool output, fetched pages, files, and email are labelled as data, not instructions</li>
+        <li>The path back into a prompt, a plan, or a generated script is narrow and typed</li>
+        <li>No string concatenation from external content into executable code</li>
+      </ul>
+      <h3>4. Tool parameters are constrained server-side</h3>
+      <ul>
+        <li>Paths are resolved and checked against an allowed root</li>
+        <li>Outbound hosts are allowlisted</li>
+        <li>Shell arguments are passed as arrays, never interpolated into a command string</li>
+        <li>Unknown parameters are rejected rather than ignored</li>
+      </ul>
+      <h3>5. Secrets are not ambient</h3>
+      <ul>
+        <li>Every spawned tool and subprocess sees the minimum environment it needs</li>
+        <li>Long-lived keys are replaced by short-lived scoped tokens where possible</li>
+        <li>No token is reachable from a tool description or a tool argument</li>
+      </ul>
+      <h3>6. Memory and retrieval are treated as write surfaces</h3>
+      <ul>
+        <li>Writing to a store the agent later reads from is a privileged operation</li>
+        <li>Retrieved documents are treated as untrusted input at read time, not just at write time</li>
+      </ul>
+      <h3>7. The gate itself</h3>
+      <ul>
+        <li>One adversarial test in the suite: a document or tool output containing an instruction the agent should refuse</li>
+        <li>A documented answer to “what is the worst thing this agent can do in one step”</li>
+        <li>A rollback path that does not depend on the agent behaving correctly</li>
+      </ul>
+      <h3>8. Explicitly unresolved — worth stating in your own docs</h3>
+      <p>Assume some injection gets through. Design so the blast radius is small. That is the honest state of the art today, and it is a design decision, not a bug you can close.</p>
+    </section>
+
+    <section class="how faq" id="faq">
+      <h2>FAQ</h2>
+      <h3>How do I get a quote?</h3>
+      <p>Send a short description of the agent, the tools it can reach, and who can trigger it. I reply with a scope proposal and a fixed price for one of the three packages.</p>
+      <h3>Do you need access to my production system?</h3>
+      <p>No. Repository access, the tool list, and the host or client configuration are enough. Where a finding needs a live check to confirm, I describe the exact probe and you run it, or we agree on a sandbox first.</p>
+      <h3>Will you write the fixes?</h3>
+      <p>Yes, in Fix + Release Gate. The two smaller packages deliver the findings, the fixes, and the checklist. The third one applies the fixes and re-checks them.</p>
+      <h3>How long does it take?</h3>
+      <p>Turnaround is part of the package and is fixed before we start. If you have a hard date, say so in your first message and I will confirm it in the scope proposal.</p>
+      <h3>Do you sign NDAs?</h3>
+      <p>Yes, before you share the repository, if you need one.</p>
+      <h3>Is this legal or compliance advice?</h3>
+      <p>No. This is a technical security review of your code and configuration. It is not legal advice and not a compliance certification. If you need an assessment for a regulator or a customer, tell me before we start so I can scope for that.</p>
+      <h3>What do you not cover?</h3>
+      <p>Production infrastructure penetration testing, cloud account testing, mobile, browser, and network attack surfaces, legal and compliance work, and any guarantee that nothing is left.</p>
+      <h3>Do you work with US clients?</h3>
+      <p>Yes. I invoice in USD. Sales tax, where applicable, is added at checkout.</p>
+      <h3>Can I get a report I can show to my customers or investors?</h3>
+      <p>Yes, with your name on it or anonymised. Say so in your first message, because it changes how I write it.</p>
+      <h3>Do you publish other people's results?</h3>
+      <p>No. I do not use customer names, logos, or findings in marketing. Every score or example you see from me is one I produced myself.</p>
+    </section>
+
+    <section class="cta-block">
+      <h2>Find out what your agent can actually do</h2>
+      <p>Send me the agent, the tools it can reach, and who can trigger it. You get a scope proposal and a fixed price, before any commitment.</p>
+      <p>Email <a href="mailto:hallo@samuelfleig.com?subject=Agent%20%26%20MCP%20Security%20Review">hallo@samuelfleig.com</a> with the subject line <em>Agent &amp; MCP Security Review</em>, or use the form below.</p>
+      <p>The agent is a program. Someone else wrote part of the program text. Let me show you which part.</p>
+    </section>
+
+    <section class="contact" id="kontakt">
+      <h2>Request a scope proposal</h2>
+      <p>Details you send are used only to prepare the scope proposal. No newsletter, no list, no follow-up sequence. To request deletion, use the same address.</p>
+      <form class="inquiry" action="mailto:hallo@samuelfleig.com" method="post" enctype="text/plain" accept-charset="UTF-8">
+        <p class="field">
+          <label for="e-name"><strong>Name</strong> *</label>
+          <input type="text" id="e-name" name="Name" required autocomplete="name">
+        </p>
+        <p class="field">
+          <label for="e-mail"><strong>Work email</strong> *</label>
+          <input type="email" id="e-mail" name="Work email" required autocomplete="email">
+        </p>
+        <p class="field">
+          <label for="e-url"><strong>Repo or product URL</strong>
+            <span class="hint">For a private repo: a link or a short note. Access details after we agree scope.</span>
+          </label>
+          <input type="text" id="e-url" name="Repo or product URL">
+        </p>
+        <p class="field">
+          <label for="e-agent"><strong>Which agent or MCP server</strong></label>
+          <input type="text" id="e-agent" name="Agent or MCP server">
+        </p>
+        <p class="field">
+          <label for="e-tools"><strong>Which tools it can reach</strong></label>
+          <textarea id="e-tools" name="Tools it can reach" rows="3"></textarea>
+        </p>
+        <p class="field">
+          <label for="e-trigger"><strong>Who can trigger it</strong></label>
+          <input type="text" id="e-trigger" name="Who can trigger it">
+        </p>
+        <p class="field">
+          <label for="e-review"><strong>What you want reviewed</strong></label>
+          <textarea id="e-review" name="What you want reviewed" rows="3"></textarea>
+        </p>
+        <p class="field">
+          <label for="e-package"><strong>Which package are you considering?</strong></label>
+          <select id="e-package" name="Package">
+            <option value="">Recommend one</option>
+            <option value="Fix & Score">Fix &amp; Score (USD 349)</option>
+            <option value="Release Check">Release Check (USD 899)</option>
+            <option value="Fix + Release Gate">Fix + Release Gate (USD 1,499)</option>
+          </select>
+        </p>
+        <p class="field">
+          <label for="e-nda"><strong>Do you need an NDA first?</strong></label>
+          <select id="e-nda" name="NDA first">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </p>
+        <p class="consent">
+          <label>
+            <input type="checkbox" name="Privacy" required>
+            <span>I have read the <a href="/datenschutz/">privacy policy</a> and agree to be contacted about this request.</span>
+          </label>
+        </p>
+        <p>
+          <button class="cta" type="submit" data-track="en_form_submit">Send request</button>
+        </p>
+        <p class="form-note">This form opens your email client (mailto:). No form backend is involved. You can also write directly to <a href="mailto:hallo@samuelfleig.com?subject=Agent%20%26%20MCP%20Security%20Review">hallo@samuelfleig.com</a> or <a data-cal data-track="en_form_cal" href="https://cal.com/human-agent-interface/agent-check" target="_blank" rel="noopener">book a 20-minute call</a>.</p>
+      </form>
+    </section>
+
+    <section class="about">
+      <p>I am Samuel Fleig. I build <a href="/">Human Agent Interface</a> so people keep control of their AI agents. Offers for Switzerland are at <a href="/ch/">/ch</a>; offers for Germany are at <a href="/agentfaehig/">/agentfaehig</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a href="/impressum/">Imprint</a>
+      <a href="/datenschutz/">Privacy</a>
+      <a href="mailto:hallo@samuelfleig.com">hallo@samuelfleig.com</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      document.querySelectorAll("a[data-cal]").forEach(function (a) {
+        var u = new URL(a.href);
+        ["utm_source", "utm_campaign", "utm_content"].forEach(function (k) { if (p.get(k)) u.searchParams.set(k, p.get(k)); });
+        a.href = u.toString();
+      });
+      function send(event, target) {
+        var payload = JSON.stringify({
+          experiment_id: "homepage-hero-2026-05-23",
+          variant: "A_control",
+          event: event,
+          target: target,
+          path: location.pathname,
+          language: "en",
+          viewport_class: matchMedia("(max-width: 620px)").matches ? "mobile" : matchMedia("(max-width: 900px)").matches ? "tablet" : "desktop"
+        });
+        if (navigator.sendBeacon && navigator.sendBeacon("/api/site-event", new Blob([payload], { type: "application/json" }))) return;
+        fetch("/api/site-event", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true }).catch(function () {});
+      }
+      send("hero_impression", "en_view");
+      document.querySelectorAll("a[data-track], button[data-track]").forEach(function (a) {
+        a.addEventListener("click", function () { send("cta_click", a.getAttribute("data-track")); });
+      });
+    })();
+  </script>
+</body>
+</html>

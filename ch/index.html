@@ -9,6 +9,7 @@
   <link rel="canonical" href="https://www.human-agent-interface.com/ch/" />
   <link rel="alternate" hreflang="de-CH" href="https://www.human-agent-interface.com/ch/" />
   <link rel="alternate" hreflang="de-DE" href="https://www.human-agent-interface.com/agentfaehig/" />
+  <link rel="alternate" hreflang="en" href="https://www.human-agent-interface.com/en/" />
   <script type="application/ld+json">
 [
   {
@@ -66,7 +67,7 @@
       {
         "@type": "Question",
         "name": "Wie wird die Mehrwertsteuer abgerechnet?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Die Rechnung erfolgt in CHF ohne Mehrwertsteuer. Die Leistung wird remote aus Deutschland erbracht. Ist Ihr Unternehmen MWST-pflichtig, rechnen Sie allenfalls die Bezugsteuer selbst ab." }
+        "acceptedAnswer": { "@type": "Answer", "text": "Die Rechnung erfolgt in CHF ohne Mehrwertsteuer. Die Leistung wird remote aus Deutschland erbracht. Registrierte Unternehmen rechnen die Bezugsteuer selbst ab; nicht registrierte erst, wenn sie im Kalenderjahr mehr als CHF 10’000 solcher Leistungen beziehen." }
       },
       {
         "@type": "Question",
@@ -156,12 +157,51 @@
     .offer:nth-child(2) .who { color: var(--cyan); }
     .note { border: 1px solid var(--line-soft); padding: 18px 20px; color: var(--muted); max-width: 70ch; margin: 0 0 40px; }
     .note strong { color: var(--ink); }
+
+    .header-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .langs { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    .langs a { color: var(--dim); text-decoration: none; margin-left: 12px; }
+    .langs a[aria-current="page"] { color: var(--ink); }
+    .scope { border: 1px solid var(--line-soft); padding: 16px 18px; margin: 18px 0 0; color: var(--muted); font-size: 0.95rem; max-width: 70ch; }
+    .scope h3 { font-size: 1.05rem; margin: 0 0 8px; color: var(--ink); }
+    .scope strong { color: var(--ink); }
+    .scope p { margin: 0 0 10px; }
+    .scope p:last-child { margin-bottom: 0; }
+    .contact { padding: 8px 0 56px; scroll-margin-top: 16px; }
+    .contact .lead, .contact > p { color: var(--muted); max-width: 62ch; }
+    form.inquiry { max-width: 640px; margin-top: 20px; }
+    .field { margin: 0 0 16px; }
+    .field label { display: block; margin-bottom: 6px; }
+    .field .hint { display: block; color: var(--dim); font-weight: normal; font-size: 0.9rem; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(9, 10, 8, 0.6);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font: inherit;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: 2px solid var(--signal);
+      outline-offset: 1px;
+    }
+    .consent { font-size: 0.9rem; color: var(--muted); margin: 0 0 16px; }
+    .consent label { display: flex; gap: 10px; align-items: flex-start; }
+    .consent input { margin-top: 4px; flex-shrink: 0; }
+    button.cta { border: 0; cursor: pointer; font: inherit; }
+    .form-note { margin-top: 14px; color: var(--dim); font-size: 0.85rem; }
   </style>
   <script src="/mail-fallback.js" defer></script>
 </head>
 <body>
   <header>
-    <div class="wrap"><a class="brand" href="/">Human Agent Interface</a></div>
+    <div class="wrap header-row">
+      <a class="brand" href="/">Human Agent Interface</a>
+      <nav class="langs" aria-label="Sprache und Regionen">
+        <a href="/ch/" aria-current="page">Schweiz</a>
+        <a href="/en/">EN</a>
+      </nav>
+    </div>
   </header>
 
   <main class="wrap">
@@ -172,6 +212,7 @@
       <nav class="jump" aria-label="Angebote">
         <a href="#setup">Agenten einrichten</a>
         <a href="#review">KI-gebaute App prüfen</a>
+        <a href="#kontakt">Offerte anfragen</a>
       </nav>
     </section>
 
@@ -218,14 +259,80 @@
         </div>
         <a class="cta" data-cal data-track="ch_review_cal" href="https://cal.com/human-agent-interface/agent-check" target="_blank" rel="noopener">20-Minuten-Gespräch buchen</a>
         <span class="cta-note">Im Vorgespräch klären wir Umfang und Festpreis. Lieber schriftlich? <a class="cta-mail" data-offer="Security-Review KI-App (CH)" data-track="ch_review_mail" href="mailto:hallo@samuelfleig.com">Offerte per E-Mail anfragen</a></span>
+        <aside class="scope" aria-label="Leistungsumfang Security-Review">
+          <h3>Was dieses Review ist — und was nicht</h3>
+          <p><strong>Enthalten:</strong> Prüfung von Quellcode und Konfiguration Ihrer KI-generierten App auf die typischen Lücken: offene API- und Service-Schlüssel, fehlende oder falsche Zugriffsregeln auf der Datenbank (RLS), Authentifizierung, offene Schnittstellen, Speicher-Buckets, bekannte Schwachstellen in Abhängigkeiten; bei KI-Funktionen zusätzlich Prompt-Injection und Datenabfluss. Ergebnis ist ein schriftlicher Bericht auf Deutsch, nach Dringlichkeit geordnet, mit Korrekturanleitungen, die Sie direkt Ihrem Agenten geben können, plus 60 Minuten Besprechung und eine Nachprüfung der kritischen Punkte nach der Korrektur.</p>
+          <p><strong>Nicht enthalten:</strong> Kein Test der laufenden Anwendung von aussen, kein Penetrationstest, keine Last-, Performance- oder Verfügbarkeitsprüfung, keine Prüfung der Geschäftslogik, keine datenschutzrechtliche Bewertung, keine Zertifizierung, keine Zusicherung, dass keine Schwachstelle vorhanden ist.</p>
+          <p><strong>Sie brauchen etwas anderes?</strong> Für Kunden, Investoren oder eine Zertifizierung brauchen Sie einen formellen Penetrationstest. Dafür brauchen Sie einen Anbieter mit unabhängiger Prüfstellung; ich sage Ihnen im Vorgespräch offen, wann ich der Richtige bin und wann nicht.</p>
+        </aside>
       </article>
     </section>
 
-    <p class="cta-note">* Preise in CHF, Rechnung ohne Mehrwertsteuer, zahlbar innert 30 Tagen. Die Leistung wird remote aus Deutschland erbracht; MWST-pflichtige Unternehmen rechnen allenfalls die Bezugsteuer selbst ab. Einsätze vor Ort in der Deutschschweiz auf Anfrage, mit Aufpreis von CHF 500.– pro Tag zuzüglich Reisekosten.</p>
+    <p class="cta-note">* Preise in CHF, Rechnung ohne Mehrwertsteuer, zahlbar innert 30 Tagen. Die Leistung wird remote aus Deutschland erbracht; Registrierte Unternehmen rechnen die Bezugsteuer selbst ab; nicht registrierte erst, wenn sie im Kalenderjahr mehr als CHF 10’000 solcher Leistungen beziehen. Einsätze vor Ort in der Deutschschweiz auf Anfrage, mit Aufpreis von CHF 500.– pro Tag zuzüglich Reisekosten.</p>
 
     <section class="how">
       <h2>Datenschutz</h2>
       <p class="note"><strong>Ihre Daten bleiben auf Ihren Systemen.</strong> Ich arbeite per Bildschirmfreigabe und kopiere keine Daten heraus. Für das Security-Review genügt ein befristeter Lesezugriff, den Sie nach Abschluss entziehen. Übergabedateien liegen in einem EU-Rechenzentrum; Deutschland und die EU gelten nach dem Schweizer Datenschutzgesetz (revDSG) als Staaten mit angemessenem Schutzniveau. Die wichtigere Frage ist meist eine andere: welche Daten Ihr Agent an KI-Anbieter in den USA sendet. Genau das legen wir im Setup gemeinsam und schriftlich fest. Details in der <a href="/datenschutz/#schweiz">Datenschutzerklärung</a>.</p>
+    </section>
+
+
+    <section class="contact" id="kontakt" lang="de-CH">
+      <h2>Offerte anfragen</h2>
+      <p>Sie erhalten Umfang, Termin und Festpreis schriftlich. Antwort innert 2 Arbeitstagen.</p>
+      <form class="inquiry" action="mailto:hallo@samuelfleig.com" method="post" enctype="text/plain" accept-charset="UTF-8">
+        <p class="field">
+          <label for="k-name"><strong>1. Name</strong> *</label>
+          <input type="text" id="k-name" name="Name" required autocomplete="name">
+        </p>
+        <p class="field">
+          <label for="k-firma"><strong>2. Firma</strong></label>
+          <input type="text" id="k-firma" name="Firma" autocomplete="organization">
+        </p>
+        <p class="field">
+          <label for="k-mail"><strong>3. E-Mail</strong> *</label>
+          <input type="email" id="k-mail" name="E-Mail" required autocomplete="email">
+        </p>
+        <p class="field">
+          <label for="k-angebot"><strong>4. Welches Angebot interessiert Sie?</strong> *</label>
+          <select id="k-angebot" name="Angebot" required>
+            <option value="">— bitte wählen —</option>
+            <option value="A">Angebot A — Agenten einrichten (1 Arbeitstag)</option>
+            <option value="B">Angebot B — Security-Befundliste für meine KI-App</option>
+            <option value="A und B">Beides</option>
+            <option value="noch offen">Ich weiss es noch nicht</option>
+          </select>
+        </p>
+        <p class="field">
+          <label for="k-app"><strong>5. App-/Agent-URL oder Stack</strong>
+            <span class="hint">z.&nbsp;B. Link zur App oder zum Repository, oder der Stack, mit dem gebaut wurde (Lovable, Bolt, Cursor, Replit, v0, Claude Code, Codex …). Ohne Zugangsdaten.</span>
+          </label>
+          <input type="text" id="k-app" name="App/Agent-URL oder Stack">
+        </p>
+        <p class="field">
+          <label for="k-ziel"><strong>6. Ziel oder Problem</strong> *
+            <span class="hint">In 1–2 Sätzen: Welcher Ablauf soll an den Agenten? Bei Angebot B: Was steht in Ihrer App, und was ist Ihr Anlass für die Prüfung?</span>
+          </label>
+          <textarea id="k-ziel" name="Ziel/Problem" required rows="4"></textarea>
+        </p>
+        <p class="field">
+          <label for="k-termin"><strong>7. Wunschtermin</strong>
+            <span class="hint">Datum oder Woche. Bei „noch offen“ einfach „flexibel“.</span>
+          </label>
+          <input type="text" id="k-termin" name="Wunschtermin" placeholder="z. B. KW 3 / 2027 oder noch offen">
+        </p>
+        <p class="consent">
+          <label>
+            <input type="checkbox" name="Datenschutz" required>
+            <span>Ich habe die <a href="/datenschutz/">Datenschutzerklärung</a> gelesen und bin einverstanden.</span>
+          </label>
+        </p>
+        <p class="consent">Wir brauchen Ihre Angaben nur zur Bearbeitung Ihrer Anfrage. Es werden keine Zahlungsdaten und keine Kundenkonten erfasst. Ihre Daten bleiben auf Ihren Systemen; für Angebot B genügt ein befristeter Lesezugriff, den Sie nach Abschluss entziehen.</p>
+        <p>
+          <button class="cta" type="submit" data-track="ch_form_submit">Anfrage senden</button>
+        </p>
+        <p class="form-note">Diese Variante öffnet das Mailprogramm des Besuchers (mailto:). Es braucht kein Formular-Backend. Antwort innert 2 Arbeitstagen.</p>
+      </form>
+      <p class="form-note"><strong>Alternative:</strong> Schreiben Sie direkt an <a href="mailto:hallo@samuelfleig.com">hallo@samuelfleig.com</a> oder nutzen Sie das 20-Minuten-Gespräch: <a data-cal data-track="ch_form_cal" href="https://cal.com/human-agent-interface/agent-check" target="_blank" rel="noopener">Termin buchen</a>.</p>
     </section>
 
     <section class="how">
@@ -240,7 +347,7 @@
     <section class="how faq">
       <h2>Häufige Fragen</h2>
       <h3>Wie wird die Mehrwertsteuer abgerechnet?</h3>
-      <p>Die Rechnung erfolgt in CHF ohne Mehrwertsteuer. Die Leistung wird remote aus Deutschland erbracht. Ist Ihr Unternehmen MWST-pflichtig, rechnen Sie allenfalls die Bezugsteuer selbst ab.</p>
+      <p>Die Rechnung erfolgt in CHF ohne Mehrwertsteuer. Die Leistung wird remote aus Deutschland erbracht. Registrierte Unternehmen rechnen die Bezugsteuer selbst ab; nicht registrierte erst, wenn sie im Kalenderjahr mehr als CHF 10’000 solcher Leistungen beziehen.</p>
       <h3>Wo liegen meine Daten?</h3>
       <p>Auf Ihren Systemen. Die Arbeit findet per Bildschirmfreigabe statt, für das Review genügt ein befristeter Lesezugriff. Übergabedateien liegen in der EU, die nach revDSG als angemessen geschützt gilt.</p>
       <h3>Ist das Security-Review ein Penetrationstest?</h3>
