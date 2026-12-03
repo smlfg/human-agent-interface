@@ -40,6 +40,7 @@ Samuel Fleig bietet unter dem Namen Human Agent Interface Einrichtung, Reparatur
 ## Samuel Fleig
 
 - [Über Samuel Fleig](https://www.human-agent-interface.com/samuel/): AI Engineer, Entwickler von HAI. GitHub-Handle: smlfg.
+- [Agent History 2022–2026](https://www.human-agent-interface.com/samuel/agent-history/): Anonymisierte, aggregierte Übersicht von mindestens 18.633 Sessions mit KI-Chats und Coding-Agenten nach Monat, Harness und Woche (englisch).
 
 ## Kontakt
 
