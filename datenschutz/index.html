@@ -282,15 +282,17 @@
 
       <h2>3. Cloudflare Web Analytics</h2>
       <p>
-        Auf allen oben genannten Websites ist Cloudflare Web Analytics aktiv. Das von Cloudflare eingefügte Beacon unter <code>/cdn-cgi/rum</code>
-        erhebt aggregierte Nutzungsdaten (zum Beispiel aufgerufene Seite, Ladezeiten, Herkunftsland, verweisende Seite). Nach
-        Angaben von Cloudflare arbeitet dieses Verfahren ohne Cookies und ohne websiteübergreifende Wiedererkennung.
+        Cloudflare kann auf einzelnen der oben genannten Websites Web Analytics aktivieren. Ist das Beacon eingeschaltet, fügt Cloudflare
+        ein Skript unter <code>/cdn-cgi/rum</code> ein, das aggregierte Nutzungsdaten erhebt (zum Beispiel aufgerufene Seite, Ladezeiten,
+        Herkunftsland, verweisende Seite). Nach Angaben von Cloudflare arbeitet dieses Verfahren ohne Cookies und ohne websiteübergreifende
+        Wiedererkennung. Die Aktivierung ist domainbezogen: Das Beacon wird nicht automatisch auf jeder genannten Domain eingebunden. Auf
+        agentfähig.de (xn--agentfhig-02a.de) ist es derzeit nicht aktiv — dort liefert <code>/cdn-cgi/rum</code> keinen gültigen Beacon-Abruf.
       </p>
       <p class="meta">
-        <strong>Zweck:</strong> Reichweitenmessung und Verbesserung der Website.<br>
+        <strong>Zweck:</strong> Reichweitenmessung und Verbesserung der Website — nur dort, wo das Beacon aktiv ist.<br>
         <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO.<br>
         <strong>Empfänger:</strong> Cloudflare, Inc.<br>
-        <strong>Drittland:</strong> Übermittlung in die USA, gestützt auf das EU-U.S. Data Privacy Framework.<br>
+        <strong>Drittland:</strong> Übermittlung in die USA, gestützt auf das EU-U.S. Data Privacy Framework — nur bei aktivem Beacon.<br>
         <strong>Speicherdauer:</strong> Cloudflare hält die Rohdaten 7 Tage vor. Danach werden sie zusammengefasst (Stichprobe).
         Ich kann die Auswertungen höchstens für die letzten 6 Monate einsehen.
       </p>
@@ -432,24 +434,88 @@
         <strong>Speicherdauer:</strong> Anfragen werden mit <code>store: false</code> gesendet, sodass Inhalte nicht im OpenAI-Antwortverlauf gespeichert werden. Nach Angaben von OpenAI werden Anfragen und Antworten jedoch zur Erkennung von Missbrauch bis zu 30 Tage aufbewahrt und danach gelöscht, sofern nicht eine längere Speicherung gesetzlich vorgeschrieben ist.
       </p>
 
-      <h2 id="ki-chat">9. KI-Erklär-Agent (Chat)</h2>
-      <p>Auf den folgenden Seiten können Sie einem KI-Chat Fragen zur jeweiligen Seite stellen:</p>
-      <ul>
-        <li>www.human-agent-interface.com</li>
-        <li>agentfähig.de</li>
-        <li>humanagentinterface.de</li>
-        <li>samuelfleig.com</li>
-        <li>humanagentcontrol.com (englischsprachig)</li>
-      </ul>
+      <h2 id="ki-chat">9. KI-Chat auf den Websites</h2>
       <p>
-        Der Chat antwortet nur auf Grundlage der Inhalte der jeweiligen Seite. <strong>Sie sprechen dabei mit einer KI, nicht mit
-        einem Menschen.</strong> Die Antworten werden automatisch erzeugt und können falsch sein. Verbindlich sind nur die Angaben
-        auf der Website und meine eigenen Aussagen.
+        Auf mehreren der oben genannten Websites können Sie freiwillig einem KI-Chat Fragen stellen. <strong>Sie sprechen dabei mit einer
+        KI, nicht mit einem Menschen.</strong> Die Antworten werden automatisch erzeugt und können falsch sein. Verbindlich sind nur die
+        Angaben auf der Website und meine eigenen Aussagen. Ohne dass Sie den Chat selbst öffnen und nutzen, werden keine Chat-Inhalte
+        verarbeitet.
       </p>
       <p>
-        Die Nutzung ist freiwillig. Der Chat startet erst, wenn Sie ihn selbst öffnen und starten. Ohne Start werden keine
-        Chat-Daten verarbeitet. Alle fünf Seiten nutzen denselben technischen Chat-Dienst. Er läuft als eigener Cloudflare Worker
-        und wird von den Seiten intern über die Adresse <code>/api/explain/</code> angesprochen.
+        Es gibt zwei getrennte technische Angebote: den Living-Surface-Chat auf agentfähig.de (<code>POST /api/agent</code>) und den
+        Erklär-Agent auf den anderen vier Websites (<code>/api/explain/</code>). Die folgenden Abschnitte beschreiben sie getrennt.
+      </p>
+
+      <p><strong>Living-Surface-Chat auf agentfähig.de (xn--agentfhig-02a.de)</strong></p>
+      <p>
+        Auf der Startseite von agentfähig.de können Sie mir über einen KI-Chat Fragen stellen. Der Chat wird vom gleichen
+        Cloudflare-Worker wie die Seite bedient und sendet Ihre Nachrichten per <code>POST /api/agent</code> an meinen Server.
+        Es wird dabei <strong>kein</strong> Cookie <code>explain_session</code> gesetzt.
+      </p>
+      <p><strong>Welche Daten verarbeitet werden</strong></p>
+      <ul>
+        <li>
+          <strong>Ihre Fragen und die Antworten des Chats</strong>, die Sie im Eingabefeld senden, sowie der bisherige Verlauf dieser
+          Unterhaltung in der Oberfläche, soweit er für die nächste Antwort benötigt wird.
+        </li>
+        <li>
+          <strong>Seiten- und Kontextangaben</strong>, die der Worker der Anfrage beifügt (zum Beispiel Inhalte der Startseite),
+          damit die KI sachlich antworten kann.
+        </li>
+        <li><strong>Technische Verbindungsdaten</strong>, wie bei jedem Seitenaufruf (siehe Abschnitt 2).</li>
+      </ul>
+      <p>
+        Ich frage weder Ihren Namen noch ein Konto ab. <strong>Geben Sie im Chat keine personenbezogenen Daten, keine besonderen
+        Kategorien personenbezogener Daten nach Art. 9 DSGVO und keine vertraulichen Geschäfts- oder Zugangsdaten ein</strong> (zum
+        Beispiel Passwörter, API-Schlüssel, Gesundheits- oder Finanzdaten). Nachrichten mit solchen Mustern können abgelehnt werden.
+      </p>
+      <p><strong>Anbieterkette für die KI-Antwort (Art. 13 DSGVO)</strong></p>
+      <p>
+        Zur Antwortgenerierung ruft mein Worker nacheinander externe Sprachmodelle auf. Primär wird MiniMax
+        (<code>MiniMax-M3.1-Flash</code>, Schnittstelle <code>api.minimax.io</code>) genutzt. Scheitert das, folgt OpenRouter
+        (<code>deepseek/deepseek-v4.1-flash</code>, Schnittstelle <code>https://openrouter.ai/api/v1</code>). Als letzte Stufe kann
+        Cloudflare Workers AI (<code>@cf/zai-org/glm-4.7-flash</code>) zum Einsatz kommen. Welches Modell tatsächlich antwortet, hängt
+        von Verfügbarkeit und Fehlerfall ab; an alle genannten Stufen gehen Ihre Frage und der für die Antwort nötige Verlauf.
+      </p>
+      <ul>
+        <li><strong>MiniMax</strong> (u. a. China / Singapur / USA je nach Infrastruktur des Anbieters): eigenständiger Empfänger.</li>
+        <li><strong>OpenRouter</strong> (OpenRouter, Inc., USA, kann Anfragen an verbundene Modellanbieter weiterleiten): eigenständiger Empfänger.</li>
+        <li>
+          <strong>Cloudflare Workers AI</strong> (Cloudflare, Inc., USA): Auftragsverarbeitung nach Art. 28 DSGVO; der Modellhersteller
+          erhält über diese Schnittstelle nach meiner Konfiguration keine direkten Kundenzugänge.
+        </li>
+      </ul>
+      <p>
+        Eine Übermittlung in Drittländer (insbesondere USA, möglicherweise auch andere Staaten bei MiniMax und OpenRouter) ist möglich.
+        Für Cloudflare, Inc. gilt das EU-U.S. Data Privacy Framework. Für MiniMax und OpenRouter stütze ich die Übermittlung auf von den
+        Anbietern angebotene Garantien nach Art. 46 DSGVO (Standardvertragsklauseln), soweit verfügbar, sowie — soweit anwendbar — auf
+        Angemessenheitsbeschlüsse. Es findet <strong>keine</strong> automatisierte Entscheidung im Sinne von Art. 22 DSGVO statt.
+      </p>
+      <p><strong>Spracheingabe im Browser (Web Speech API)</strong></p>
+      <p>
+        Optional können Sie auf agentfähig.de Text per Mikrofon eingeben. Dafür nutzt die Seite die im Browser verfügbare Web Speech API
+        (<code>SpeechRecognition</code> bzw. <code>webkitSpeechRecognition</code> in <code>voice/mic.js</code>). Es gibt <strong>keinen
+        eigenen Spracherkennungs-Server</strong> von mir: Die Aufnahme und Umwandlung in Text erfolgt durch den Browser und ggf. den
+        Sprachdienst des Browserherstellers (in Chromium häufig Google). Das passiert nur, wenn Sie das Mikrofon aktivieren. Dabei können
+        Audiodaten oder Transkripte an den Anbieter des Browsers übermittelt werden, auch in Drittländer. <strong>Diktieren Sie keine
+        sensiblen personenbezogenen Daten.</strong>
+      </p>
+      <p class="meta">
+        <strong>Rechtsgrundlage Chat und Spracheingabe:</strong> Art. 6 Abs. 1 lit. f DSGVO (freiwillige Nutzung zur Information und
+        Kontaktanbahnung). Soweit Ihre Frage der Anbahnung eines Auftrags dient, Art. 6 Abs. 1 lit. b DSGVO.<br>
+        <strong>Empfänger:</strong> MiniMax, OpenRouter, Inc., Cloudflare, Inc. (Workers AI und Hosting); beim Mikrofon zusätzlich der
+        Browser- bzw. Sprachdienstanbieter Ihres Geräts.<br>
+        <strong>Drittland:</strong> USA und ggf. weitere Staaten (siehe oben).<br>
+        <strong>Speicherdauer:</strong> Verbindungs- und Worker-Protokolle nach Abschnitt 2 (spätestens 7 Tage). Chat-Inhalte halte ich
+        nicht dauerhaft in eigener Datenbank vor; sie werden zur jeweiligen Antwort an die aktive Modell-API übermittelt. Die Anbieter
+        können nach ihren eigenen Richtlinien kurzfristig protokollieren.
+      </p>
+
+      <p><strong>Erklär-Agent auf www.human-agent-interface.com, humanagentinterface.de, samuelfleig.com und humanagentcontrol.com</strong></p>
+      <p>
+        Auf diesen vier Websites können Sie einem Erklär-Chat Fragen zur jeweiligen Seite stellen. Der Chat antwortet nur auf Grundlage
+        der Inhalte der jeweiligen Seite. Er läuft als eigener Cloudflare Worker und wird intern über <code>/api/explain/</code>
+        angesprochen.
       </p>
       <p><strong>Welche Daten verarbeitet werden</strong></p>
       <ul>
@@ -478,7 +544,7 @@
       </p>
       <p><strong>Was das KI-Modell erhält</strong></p>
       <p>
-        Die Antworten erzeugt auf allen fünf Seiten das Sprachmodell „Llama 3.3 70B Instruct“ (Variante fp8-fast), das über
+        Die Antworten erzeugt auf diesen vier Websites das Sprachmodell „Llama 3.3 70B Instruct“ (Variante fp8-fast), das über
         Cloudflare Workers AI betrieben wird. Das Modell läuft auf Servern von Cloudflare. Meta als Hersteller des Modells erhält
         keine Daten. An das Modell gehen nur:
       </p>
@@ -549,13 +615,15 @@
 
       <h2>10. Cookies, lokale Speicherung und externe Ressourcen</h2>
       <p>
-        Es werden <strong>keine Cookies zu Werbe- oder websiteübergreifenden Tracking-Zwecken</strong> gesetzt. Es gibt nur ein
-        technisch notwendiges Erstanbieter-Cookie:
+        Es werden <strong>keine Cookies zu Werbe- oder websiteübergreifenden Tracking-Zwecken</strong> gesetzt. Für den Erklär-Agent
+        gibt es ein technisch notwendiges Erstanbieter-Cookie; der Living-Surface-Chat auf agentfähig.de setzt kein
+        <code>explain_session</code>-Cookie (siehe Abschnitt 9).
       </p>
       <ul>
         <li>
-          <code>explain_session</code> (alle oben genannten Websites): wird nur gesetzt, wenn Sie den KI-Chat starten. Laufzeit
-          15 Minuten, nur für die Chat-Adresse <code>/api/explain/</code> (siehe Abschnitt 9).
+          <code>explain_session</code> (www.human-agent-interface.com, humanagentinterface.de, samuelfleig.com,
+          humanagentcontrol.com): wird nur gesetzt, wenn Sie dort den Erklär-Agent starten. Laufzeit 15 Minuten, nur für die
+          Chat-Adresse <code>/api/explain/</code> (siehe Abschnitt 9).
         </li>
       </ul>
       <p>
@@ -564,9 +632,10 @@
         <code>haiLang</code>) und nicht an den Server übertragen.
       </p>
       <p>
-        Die Seiten laden <strong>keine externen Schriftarten, Schriftbibliotheken oder Skripte von Drittanbietern</strong>.
-        Einziges serverseitig von Cloudflare eingefügtes Skript ist das Analytics-Beacon <code>/cdn-cgi/rum</code> (siehe
-        Abschnitt 3).
+        Die Seiten laden <strong>keine externen Schriftarten, Schriftbibliotheken oder Skripte von Drittanbietern</strong>
+        (ausgenommen die in Abschnitt 9 genannten KI- und ggf. Browser-Sprachdienste beim Mikrofon auf agentfähig.de). Wo Cloudflare
+        Web Analytics aktiv ist, kann serverseitig das Analytics-Beacon <code>/cdn-cgi/rum</code> eingefügt werden (siehe Abschnitt 3);
+        auf Websites ohne aktives Beacon — etwa agentfähig.de — trifft das nicht zu.
       </p>
       <p>
         Ausnahme: Auf einzelnen Seiten von www.human-agent-interface.com (u. a. Startseite und <code>/samuel/</code>) wird eine
@@ -619,9 +688,11 @@
           nach Anhang 1 der Datenschutzverordnung (DSV) einen angemessenen Schutz.
         </li>
         <li>
-          <strong>USA:</strong> Cloudflare (Abschnitte 2 bis 5, 7 und 9), Cal.com und Google (Abschnitt 6) sowie OpenAI
-          (Abschnitt 8, derzeit deaktiviert) haben ihren Sitz in den USA oder können Daten dort bearbeiten. Die Bekanntgabe stützt sich auf das Swiss-U.S. Data
-          Privacy Framework, soweit der Empfänger danach zertifiziert ist (Anhang 1 DSV), und im Übrigen auf
+          <strong>USA und weitere Drittstaaten:</strong> Cloudflare (Abschnitte 2 bis 5, 7 und 9), Cal.com und Google (Abschnitt 6)
+          sowie OpenAI (Abschnitt 8, derzeit deaktiviert) haben ihren Sitz in den USA oder können Daten dort bearbeiten. Für den
+          KI-Chat auf agentfähig.de (Abschnitt 9) können zudem MiniMax und OpenRouter, Inc. (USA) bzw. von OpenRouter angebundene
+          Anbieter sowie — je nach Infrastruktur — weitere Staaten bei MiniMax ins Spiel kommen. Die Bekanntgabe stützt sich auf das
+          Swiss-U.S. Data Privacy Framework, soweit der Empfänger danach zertifiziert ist (Anhang 1 DSV), und im Übrigen auf
           Standardvertragsklauseln, die der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB) anerkannt hat.
         </li>
         <li>
@@ -649,7 +720,7 @@
       </p>
 
       <h2>13. Stand</h2>
-      <p>Stand dieser Datenschutzerklärung: Oktober 2026.</p>
+      <p>Stand dieser Datenschutzerklärung: Dezember 2026.</p>
     </main>
 
     <footer>
